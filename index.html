@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171717">
+<meta name="description" content="Baba Shoes read-only stock and bill viewer">
+<title>Baba Shoes Viewer</title>
+<style>
+:root{color-scheme:dark;--bg:#101010;--panel:#191919;--panel2:#202020;--line:#303030;--muted:#9b9b9b;--text:#f3f0e9;--gold:#c4a66a;--green:#8fb99a;--red:#d58c82}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.app{max-width:900px;margin:0 auto;padding:20px 16px calc(32px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 22px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:43px;height:43px;border:1px solid #766343;border-radius:12px;display:grid;place-items:center;color:var(--gold);font-family:Georgia,serif;font-size:22px;letter-spacing:-2px}.brand h1{font:600 17px/1.15 Georgia,serif;letter-spacing:.4px;margin:0}.brand p{margin:4px 0 0;color:var(--muted);font-size:11px;letter-spacing:1.6px;text-transform:uppercase}
+.readonly{border:1px solid #3a493d;color:#a8c5ad;background:#172019;border-radius:99px;padding:6px 10px;font-size:11px;white-space:nowrap}
+.hero{padding:26px 0 18px}.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2px;text-transform:uppercase}.hero h2{font:500 clamp(25px,6vw,34px)/1.12 Georgia,serif;margin:8px 0}.hero p{color:var(--muted);margin:8px 0 0;max-width:560px;font-size:13px}
+.panel{background:linear-gradient(145deg,#1d1d1d,#171717);border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0}
+.panel h3{font:500 18px Georgia,serif;margin:0 0 7px}.hint{font-size:12px;color:var(--muted);margin:0 0 14px}
+.import-grid{display:grid;grid-template-columns:1fr;gap:12px}.field-label{display:block;color:#c7c2b8;font-size:12px;margin:0 0 7px}
+.filebox{border:1px dashed #5a5142;border-radius:12px;padding:14px;background:#171614;display:flex;align-items:center;gap:12px;min-height:66px}.filebox .fileicon{color:var(--gold);font-size:23px}.filebox strong{display:block;font-size:13px;font-weight:550}.filebox small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+input[type=password],input[type=search]{width:100%;border:1px solid #3a3a3a;background:#111;border-radius:10px;color:var(--text);padding:13px 12px;outline:none}
+input:focus{border-color:var(--gold)}.primary{width:100%;border:1px solid #a58b5c;background:linear-gradient(180deg,#c7ad78,#a88d5c);color:#17130c;border-radius:10px;padding:13px 16px;font-weight:700;margin-top:12px}
+.primary:disabled{opacity:.4;cursor:not-allowed}.message{font-size:12px;margin:10px 0 0;min-height:18px;color:var(--muted)}.message.error{color:#e2a096}.message.ok{color:#9bc4a3}
+.privacy{display:flex;gap:9px;color:var(--muted);font-size:11px;line-height:1.45;margin:14px 2px}.privacy span:first-child{color:var(--green)}
+.hidden{display:none!important}
+.dashboard{margin-top:22px}.meta{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--muted);font-size:11px;margin:0 2px 12px}.meta strong{color:#d8c9a9;font-weight:550}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font:500 25px Georgia,serif;margin-top:5px;color:#eee7d8}
+.tabs{display:flex;gap:7px;background:#171717;border:1px solid var(--line);padding:5px;border-radius:12px;margin:16px 0 12px}.tab{flex:1;border:0;border-radius:8px;background:transparent;color:var(--muted);padding:10px 8px;font-size:13px}.tab.active{background:#302a20;color:#e4c98f;box-shadow:inset 0 0 0 1px #51432c}
+.toolbar{display:flex;gap:8px;margin:12px 0}.toolbar input{min-width:0;flex:1}.subtle-btn{border:1px solid var(--line);background:var(--panel);color:#d7d0c2;border-radius:9px;padding:9px 12px;font-size:12px}
+.list{display:grid;gap:8px}.item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px}.item-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.item-title{font-size:14px;font-weight:600;overflow-wrap:anywhere}.item-sub{color:var(--muted);font-size:11px;margin-top:4px}.item-value{text-align:right;white-space:nowrap;font-size:14px;color:#e5d2a6;font-weight:600}.item-extra{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.chip{background:#242424;border:1px solid #363636;color:#bdb7aa;border-radius:6px;padding:4px 7px;font-size:10px}
+details.item summary{list-style:none;cursor:pointer}details.item summary::-webkit-details-marker{display:none}.bill-lines{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.bill-line{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:11px;color:#c9c3b7}.bill-line span:last-child{white-space:nowrap}
+.empty{border:1px dashed #393939;border-radius:12px;text-align:center;padding:30px 15px;color:var(--muted);font-size:12px}.empty b{display:block;color:#ddd2bd;font:500 17px Georgia,serif;margin-bottom:6px}
+footer{text-align:center;color:#666;font-size:10px;letter-spacing:.5px;padding:28px 0 4px}
+@media(min-width:620px){.app{padding:28px 24px 40px}.import-grid{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.panel{padding:20px}.hero{padding-top:34px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="mark">B</div><div><h1>BABA SHOES</h1><p>Business viewer</p></div></div>
+ <div class="readonly">● READ ONLY</div>
+</header>
+<section class="hero">
+ <div class="eyebrow">Private snapshot access</div>
+ <h2>Stock &amp; past bills.</h2>
+ <p>A separate viewing space for Baba Shoes. Import an encrypted snapshot shared by the master billing device.</p>
+</section>
+
+<section class="panel" id="importPanel">
+ <h3>Open a viewer backup</h3>
+ <p class="hint">Choose the encrypted <b>.bsv</b> file received from the master device, then enter its password.</p>
+ <div class="import-grid">
+  <div>
+   <label class="field-label" for="backupFile">Backup file</label>
+   <label class="filebox" for="backupFile"><span class="fileicon">↥</span><span><strong id="fileName">Choose encrypted backup</strong><small id="fileHint">BabaShoes-viewer.bsv</small></span></label>
+   <input id="backupFile" type="file" accept=".bsv,.json,application/json">
+  </div>
+  <div>
+   <label class="field-label" for="backupPassword">Backup password</label>
+   <input id="backupPassword" type="password" autocomplete="current-password" placeholder="Enter password">
+  </div>
+ </div>
+ <button class="primary" id="openBackup" disabled>Unlock &amp; open snapshot</button>
+ <p class="message" id="importMessage" role="status" aria-live="polite">Your data is decrypted on this device and kept in memory only.</p>
+</section>
+
+<section class="dashboard hidden" id="dashboard">
+ <div class="meta"><span>SNAPSHOT <strong id="snapshotDate">—</strong></span><button class="subtle-btn" id="closeSnapshot">Close snapshot</button></div>
+ <div class="stats">
+  <div class="stat"><small>Stock articles</small><strong id="statArticles">0</strong></div>
+  <div class="stat"><small>Total pairs</small><strong id="statPairs">0</strong></div>
+  <div class="stat"><small>Past bills</small><strong id="statBills">0</strong></div>
+  <div class="stat"><small>Snapshot</small><strong id="statAge">—</strong></div>
+ </div>
+ <div class="tabs" role="tablist" aria-label="Viewer sections">
+  <button class="tab active" id="stockTab" role="tab" aria-selected="true">Stock</button>
+  <button class="tab" id="billsTab" role="tab" aria-selected="false">Past Bills</button>
+ </div>
+ <div class="toolbar"><input id="search" type="search" placeholder="Search stock..." autocomplete="off"><button class="subtle-btn" id="clearSearch">Clear</button></div>
+ <div class="list" id="stockList"></div>
+ <div class="list hidden" id="billList"></div>
+</section>
+<div class="privacy"><span>◆</span><span>Read-only viewer. It cannot change the master billing records. Imported data is not saved by this app; closing the snapshot clears it from this page.</span></div>
+<footer>BABA SHOES · THAKKAR BAPPA COLONY</footer>
+</div>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const fileInput = $('backupFile');
+let selectedFile = null;
+let snapshot = null;
+let activeTab = 'stock';
+
+const setMessage = (text, type='') => {
+  const el = $('importMessage'); el.textContent = text; el.className = 'message' + (type ? ' ' + type : '');
+};
+const text = (value, fallback='—') => {
+  if (value === null || value === undefined || value === '') return fallback;
+  if (typeof value === 'object') return fallback;
+  return String(value);
+};
+const first = (obj, keys, fallback='') => {
+  for (const key of keys) if (obj && obj[key] !== undefined && obj[key] !== null && obj[key] !== '') return obj[key];
+  return fallback;
+};
+const num = value => {
+  const n = Number(String(value ?? 0).replace(/[,₹\s]/g,''));
+  return Number.isFinite(n) ? n : 0;
+};
+const money = value => '₹' + num(value).toLocaleString('en-IN',{maximumFractionDigits:2});
+const dateLabel = value => {
+  if (!value) return 'Date not provided';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+};
+function decodeB64(value) {
+  const raw = atob(value.replace(/\s/g,''));
+  const out = new Uint8Array(raw.length);
+  for (let i=0;i<raw.length;i++) out[i]=raw.charCodeAt(i);
+  return out;
+}
+async function decryptBackup(file, password) {
+  const raw = await file.text();
+  let envelope;
+  try { envelope = JSON.parse(raw); } catch { throw new Error('This file is not a recognised Baba Shoes encrypted backup.'); }
+  if (envelope.format !== 'BABA_SHOES_VIEWER_ENCRYPTED' || envelope.version !== 1) {
+    throw new Error('Unsupported backup format. Please export a compatible Viewer backup from the master app.');
+  }
+  if (envelope.kdf !== 'PBKDF2-SHA-256' || envelope.cipher !== 'AES-GCM') throw new Error('Unsupported encryption settings.');
+  const iterations = Number(envelope.iterations);
+  if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 1000000) throw new Error('Invalid backup encryption settings.');
+  const salt = decodeB64(envelope.salt);
+  const iv = decodeB64(envelope.iv);
+  const data = decodeB64(envelope.ciphertext);
+  if (salt.length < 16 || iv.length !== 12 || data.length < 17) throw new Error('The backup file appears incomplete or damaged.');
+  const material = await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
+  let plain;
+  try { plain = await crypto.subtle.decrypt({name:'AES-GCM',iv},key,data); }
+  catch { throw new Error('Incorrect password, or this backup has been damaged.'); }
+  const payload = JSON.parse(new TextDecoder().decode(plain));
+  if (payload.format !== 'BABA_SHOES_VIEWER' || payload.version !== 1) throw new Error('The decrypted file is not a compatible Baba Shoes Viewer snapshot.');
+  if (!Array.isArray(payload.stock) || !Array.isArray(payload.bills)) throw new Error('The backup is missing stock or bill data.');
+  return payload;
+}
+function normalizeStock(row) {
+  return {
+    name: text(first(row,['name','article','product','title','item','model'],'Unnamed article'),'Unnamed article'),
+    brand: text(first(row,['brand','company','label']),''),
+    size: text(first(row,['size','sizes']),''),
+    color: text(first(row,['color','colour']),''),
+    qty: num(first(row,['qty','quantity','stock','pairs','pcs','balance'],0)),
+    code: text(first(row,['code','sku','articleCode','id']),'')
+  };
+}
+function normalizeBill(row) {
+  const items = first(row,['items','products','lines','cart'],[]);
+  return {
+    raw: row,
+    number: text(first(row,['billNo','billNumber','number','invoiceNo','id']),'Bill'),
+    party: text(first(row,['party','customer','customerName','name','shopName']),'Walk-in / Customer'),
+    date: first(row,['date','createdAt','timestamp','billDate'],''),
+    total: first(row,['total','grandTotal','amount','netAmount','billTotal'],0),
+    items: Array.isArray(items) ? items : []
+  };
+}
+function make(tag, className, value) {
+  const el=document.createElement(tag);
+  if(className) el.className=className;
+  if(value!==undefined) el.textContent=value;
+  return el;
+}
+function renderStock() {
+  const host=$('stockList'); host.replaceChildren();
+  const q=$('search').value.trim().toLowerCase();
+  const rows=snapshot.stock.map(normalizeStock).filter(r => [r.name,r.brand,r.size,r.color,r.code].join(' ').toLowerCase().includes(q));
+  if(!rows.length){const empty=make('div','empty');empty.append(make('b','',snapshot.stock.length?'No matching stock':'No stock records'),snapshot.stock.length?'Try another search term.':'This snapshot contains no stock entries.');host.append(empty);return;}
+  rows.forEach(r=>{
+    const card=make('article','item'),top=make('div','item-top'),left=make('div',''),right=make('div','item-value');
+    left.append(make('div','item-title',r.name));
+    const sub=[r.brand,r.code].filter(Boolean).join(' · ');
+    if(sub)left.append(make('div','item-sub',sub));
+    right.textContent=r.qty.toLocaleString('en-IN')+' pairs';
+    top.append(left,right);card.append(top);
+    const chips=make('div','item-extra');
+    if(r.size)chips.append(make('span','chip','Size: '+r.size));
+    if(r.color)chips.append(make('span','chip','Colour: '+r.color));
+    card.append(chips);host.append(card);
+  });
+}
+function renderBills() {
+  const host=$('billList');host.replaceChildren();
+  const q=$('search').value.trim().toLowerCase();
+  const rows=snapshot.bills.map(normalizeBill).filter(b=>(b.number+' '+b.party+' '+dateLabel(b.date)).toLowerCase().includes(q));
+  if(!rows.length){const empty=make('div','empty');empty.append(make('b','',snapshot.bills.length?'No matching bills':'No past bills'),snapshot.bills.length?'Try another search term.':'This snapshot contains no bill records.');host.append(empty);return;}
+  rows.forEach(b=>{
+    const card=make('details','item'),summary=make('summary',''),top=make('div','item-top'),left=make('div',''),right=make('div','item-value');
+    left.append(make('div','item-title',b.number),make('div','item-sub',b.party+' · '+dateLabel(b.date)));
+    right.textContent=money(b.total);top.append(left,right);summary.append(top);card.append(summary);
+    if(b.items.length){
+      const lines=make('div','bill-lines');
+      b.items.forEach(item=>{
+        const line=make('div','bill-line');
+        const name=text(first(item,['name','article','product','title','item']),'Item');
+        const qty=num(first(item,['qty','quantity','pcs','pairs'],0));
+        const amount=first(item,['total','amount','lineTotal'],null);
+        line.append(make('span','',name+' × '+qty.toLocaleString('en-IN')),make('span','',amount===null?'':money(amount)));
+        lines.append(line);
+      });
+      card.append(lines);
+    }
+    host.append(card);
+  });
+}
+function showTab(tab) {
+  activeTab=tab;
+  const stock=tab==='stock';
+  $('stockTab').classList.toggle('active',stock);$('billsTab').classList.toggle('active',!stock);
+  $('stockTab').setAttribute('aria-selected',String(stock));$('billsTab').setAttribute('aria-selected',String(!stock));
+  $('stockList').classList.toggle('hidden',!stock);$('billList').classList.toggle('hidden',stock);
+  $('search').placeholder=stock?'Search stock...':'Search bills by number or customer...';
+  renderCurrent();
+}
+function renderCurrent(){if(!snapshot)return;if(activeTab==='stock')renderStock();else renderBills();}
+function openSnapshot(payload) {
+  snapshot=payload;
+  $('snapshotDate').textContent=dateLabel(payload.createdAt||payload.exportedAt);
+  $('statArticles').textContent=payload.stock.length.toLocaleString('en-IN');
+  $('statPairs').textContent=payload.stock.reduce((sum,r)=>sum+num(first(r,['qty','quantity','stock','pairs','pcs','balance'],0)),0).toLocaleString('en-IN');
+  $('statBills').textContent=payload.bills.length.toLocaleString('en-IN');
+  $('statAge').textContent=payload.createdAt?'Loaded':'Imported';
+  $('dashboard').classList.remove('hidden');$('importPanel').classList.add('hidden');
+  $('search').value='';showTab('stock');window.scrollTo({top:0,behavior:'smooth'});
+}
+function closeSnapshot(){
+  snapshot=null;$('dashboard').classList.add('hidden');$('importPanel').classList.remove('hidden');
+  $('backupPassword').value='';fileInput.value='';selectedFile=null;
+  $('fileName').textContent='Choose encrypted backup';$('fileHint').textContent='BabaShoes-viewer.bsv';
+  $('openBackup').disabled=true;setMessage('Snapshot closed. The imported data has been cleared from this page.');
+}
+fileInput.addEventListener('change',()=>{
+  selectedFile=fileInput.files&&fileInput.files[0]||null;
+  $('fileName').textContent=selectedFile?selectedFile.name:'Choose encrypted backup';
+  $('fileHint').textContent=selectedFile?(selectedFile.size/1024).toFixed(1)+' KB selected':'BabaShoes-viewer.bsv';
+  $('openBackup').disabled=!selectedFile;
+  if(selectedFile)setMessage('File selected. Enter its password to unlock.');
+});
+$('backupPassword').addEventListener('input',()=>{$('openBackup').disabled=!selectedFile||!$('backupPassword').value;});
+$('openBackup').addEventListener('click',async()=>{
+  if(!selectedFile)return;
+  if(!window.crypto?.subtle){setMessage('Secure encryption is unavailable. Open this app through its HTTPS GitHub Pages address.','error');return;}
+  $('openBackup').disabled=true;$('openBackup').textContent='Decrypting…';setMessage('Checking and decrypting the backup on this device…');
+  try{
+    if(selectedFile.size>30*1024*1024)throw new Error('This backup is larger than the 30 MB import limit.');
+    const payload=await decryptBackup(selectedFile,$('backupPassword').value);
+    $('backupPassword').value='';openSnapshot(payload);
+  }catch(error){setMessage(error.message||'Could not open this backup.','error');}
+  finally{$('openBackup').textContent='Unlock & open snapshot';$('openBackup').disabled=!selectedFile||!$('backupPassword').value;}
+});
+$('stockTab').addEventListener('click',()=>showTab('stock'));
+$('billsTab').addEventListener('click',()=>showTab('bills'));
+$('search').addEventListener('input',renderCurrent);
+$('clearSearch').addEventListener('click',()=>{$('search').value='';renderCurrent();$('search').focus();});
+$('closeSnapshot').addEventListener('click',closeSnapshot);
+})();
+</script>
+</body>
+</html>
