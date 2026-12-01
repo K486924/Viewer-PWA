@@ -1,6 +1,6 @@
-const CACHE = "baba-shoes-viewer-v1";
+const CACHE = "baba-shoes-viewer-v2";
 const CORE = ["./", "./index.html", "./manifest.json"];
-const OPTIONAL = ["./pwa1.png", "./pwa2.png"];
+const OPTIONAL = ["./pwa1.jpg", "./pwa2.jpg"];
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
