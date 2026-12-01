@@ -244,7 +244,7 @@ fileInput.addEventListener('change',()=>{
   selectedFile=fileInput.files&&fileInput.files[0]||null;
   $('fileName').textContent=selectedFile?selectedFile.name:'Choose encrypted backup';
   $('fileHint').textContent=selectedFile?(selectedFile.size/1024).toFixed(1)+' KB selected':'BabaShoes-viewer.bsv';
-  $('openBackup').disabled=!selectedFile;
+  $('openBackup').disabled=!selectedFile||!$('backupPassword').value;
   if(selectedFile)setMessage('File selected. Enter its password to unlock.');
 });
 $('backupPassword').addEventListener('input',()=>{$('openBackup').disabled=!selectedFile||!$('backupPassword').value;});
