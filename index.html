@@ -162,7 +162,7 @@ function normalizeBill(row) {
   const items = first(row,['items','products','lines','cart'],[]);
   return {
     raw: row,
-    number: text(first(row,['billNo','billNumber','number','invoiceNo','id']),'Bill'),
+    number: text(first(row,['billNo','billNumber','number','invoiceNo','no','id']),'Bill'),
     party: text(first(row,['party','customer','customerName','name','shopName']),'Walk-in / Customer'),
     date: first(row,['date','createdAt','timestamp','billDate'],''),
     total: first(row,['total','grandTotal','amount','netAmount','billTotal'],0),
