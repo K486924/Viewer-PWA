@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#171717">
+<meta name="theme-color" content="#171717">\n<link rel="manifest" href="./manifest.json">\n<link rel="icon" type="image/png" sizes="192x192" href="./pwa1.png">\n<link rel="apple-touch-icon" href="./pwa2.png">
 <meta name="description" content="Baba Shoes read-only stock and bill viewer">
 <title>Baba Shoes Viewer</title>
 <style>
@@ -265,6 +265,11 @@ $('search').addEventListener('input',renderCurrent);
 $('clearSearch').addEventListener('click',()=>{$('search').value='';renderCurrent();$('search').focus();});
 $('closeSnapshot').addEventListener('click',closeSnapshot);
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("Viewer offline setup:", err)));
+}
 </script>
 </body>
 </html>
