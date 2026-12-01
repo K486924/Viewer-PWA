@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Baba Shoes Viewer",
+  "short_name": "Shoes Viewer",
+  "description": "Read-only stock and past bills viewer for Baba Shoes.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101010",
+  "theme_color": "#171717",
+  "icons": [
+    {
+      "src": "./pwa1.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./pwa2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
