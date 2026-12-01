@@ -150,7 +150,7 @@ async function decryptBackup(file, password) {
 }
 function normalizeStock(row) {
   return {
-    name: text(first(row,['name','article','product','title','item','model'],'Unnamed article'),'Unnamed article'),
+    name: text(first(row,['name','n','article','product','title','item','model'],'Unnamed article'),'Unnamed article'),
     brand: text(first(row,['brand','company','label']),''),
     size: text(first(row,['size','sizes']),''),
     color: text(first(row,['color','colour']),''),
@@ -206,7 +206,7 @@ function renderBills() {
       const lines=make('div','bill-lines');
       b.items.forEach(item=>{
         const line=make('div','bill-line');
-        const name=text(first(item,['name','article','product','title','item']),'Item');
+        const name=text(first(item,['name','n','article','product','title','item']),'Item');
         const qty=num(first(item,['qty','quantity','pcs','pairs'],0));
         const amount=first(item,['total','amount','lineTotal'],null);
         line.append(make('span','',name+' × '+qty.toLocaleString('en-IN')),make('span','',amount===null?'':money(amount)));
@@ -267,6 +267,24 @@ $('billsTab').addEventListener('click',()=>showTab('bills'));
 $('search').addEventListener('input',renderCurrent);
 $('clearSearch').addEventListener('click',()=>{$('search').value='';renderCurrent();$('search').focus();});
 $('closeSnapshot').addEventListener('click',closeSnapshot);
+// Receive a .bsv file shared directly to the installed PWA (Android Chrome).
+async function loadSharedBackup(){
+  if(!new URLSearchParams(location.search).has('shared'))return;
+  try{
+    const response=await fetch('./__shared_backup__.bsv',{cache:'no-store'});
+    if(!response.ok)throw new Error('The shared backup could not be received. Please share it again.');
+    const blob=await response.blob();
+    const name=response.headers.get('X-Backup-Filename')||'baba-shoes-viewer.bsv';
+    selectedFile=new File([blob],name,{type:'application/json'});
+    try{const transfer=new DataTransfer();transfer.items.add(selectedFile);fileInput.files=transfer.files;}catch(_){}
+    $('fileName').textContent=selectedFile.name;
+    $('fileHint').textContent=(selectedFile.size/1024).toFixed(1)+' KB shared file';
+    $('openBackup').disabled=!$('backupPassword').value;
+    setMessage('Shared backup received. Enter its password, then tap Unlock & open snapshot.');
+  }catch(error){setMessage(error.message||'Could not receive the shared backup.','error');}
+  finally{history.replaceState({},'',location.pathname+location.hash);}
+}
+loadSharedBackup();
 })();
 </script>
 <script>
